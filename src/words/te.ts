@@ -244,6 +244,8 @@ export const TE: Readonly<Record<string, string>> = {
   "Gender": "లింగం",
   "Admitted": "చేరిన తేదీ",
   "Categories": "వర్గాలు",
+  "APAAR ID": "APAAR ID",
+  "Not added yet": "ఇంకా చేర్చలేదు",
   "Male": "అబ్బాయి",
   "Female": "అమ్మాయి",
   "Other": "ఇతర",

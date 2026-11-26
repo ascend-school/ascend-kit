@@ -190,7 +190,7 @@ export interface SetupApi {
 
 // ---- Students, parents, documents, privacy ---------------------------------------------
 
-export type StudentRow = { id: string; admission_no: string; name: string; dob: string | null; gender: string | null; admission_date: string | null; section_id: string | null; roll_no: string | null; categories: string; status: string; class_name: string | null; section: string | null };
+export type StudentRow = { id: string; admission_no: string; name: string; dob: string | null; gender: string | null; admission_date: string | null; section_id: string | null; roll_no: string | null; categories: string; status: string; class_name: string | null; section: string | null; apaar_id?: string | null };
 export type DocRow = { id: string; kind: string; file_name: string; at: string };
 /** Documents the viewer may see; identity papers they may not are only counted. */
 export type Docs = { docs: DocRow[]; hidden: number; canDelete: boolean };
@@ -251,7 +251,7 @@ export interface StaffApi {
 
 // ---- Excel import ----------------------------------------------------------------------
 
-export type ImportKind = "students" | "staff" | "fee_balances";
+export type ImportKind = "students" | "staff" | "fee_balances" | "apaar_ids";
 export type RowReport = { row: number; errors: string[] };
 export type ImportRun = { id: string; kind: ImportKind; file_name: string; total_rows: number; imported: number; status: string; at: string };
 
@@ -289,6 +289,8 @@ export interface FeesApi {
     toConfirm: number } | null>;
   /** The same list as a CSV file for Excel (F-06). */
   duesCsv(filter?: { section?: string; sort?: string }): Promise<Response>;
+  /** Fee receipts (and the cash book, with Income and expenses) from..to as a Tally import file; at most a year. */
+  tally(from: string, to: string): Promise<Response>;
   /** The office's note on a student's dues (F-06). Fields: note (empty removes it), promised_on. */
   note(studentId: string, f: Form): Promise<void>;
   /** A day's receipts by mode and collector, and that day's cancellations (F-06). Today unless a past date is asked. */
@@ -725,7 +727,7 @@ export interface AdmissionsApi {
 }
 
 /** Compliance (Standard): one class's heads, as UDISE+ asks for them. */
-export type ComplianceRow = { class_name: string; boys: number; girls: number; other: number; total: number; rte: number };
+export type ComplianceRow = { class_name: string; boys: number; girls: number; other: number; total: number; rte: number; apaar: number };
 /** Where the school stands against the RTE share. */
 export type RteStatus = { rte: number; total: number; share: number; meets: boolean; shortfall: number };
 

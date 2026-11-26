@@ -89,7 +89,11 @@ document.querySelectorAll("[data-k]").forEach(x=>{x.textContent=n[x.dataset.k]??
 roll.addEventListener("click",e=>{const w=e.target.closest(".who"),m=e.target.closest(".more-btn");if(!w&&!m)return;e.preventDefault();const li=e.target.closest("li");
 if(m){li.classList.toggle("more");m.setAttribute("aria-expanded",li.classList.contains("more"));return}
 const a=li.querySelector("input[value=absent]");(a.checked?li.querySelector("input[value=present]"):a).checked=true;tally()});
-roll.addEventListener("change",tally);document.querySelectorAll("[data-all-present]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();roll.querySelectorAll("input[value=present]").forEach(i=>i.checked=true);tally()}));tally()}
+roll.addEventListener("change",tally);document.querySelectorAll("[data-all-present]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();roll.querySelectorAll("input[value=present]").forEach(i=>i.checked=true);tally()}));
+const fm=roll.closest("form"),dt=fm&&fm.querySelector("input[name=date]"),today=new Date(Date.now()+198e5).toISOString().slice(0,10);
+if(dt&&!new URLSearchParams(location.search).has("date")&&today>dt.value){if(fm.dataset.offline)fm.dataset.offline=fm.dataset.offline.replace(dt.value,today);dt.value=today;roll.querySelectorAll("input[value=present]").forEach(i=>i.checked=true)}
+tally()}
+if("serviceWorker" in navigator&&document.querySelector("link[rel=manifest]"))navigator.serviceWorker.register("/sw.js").catch(()=>{});
 const OB="ascend-outbox",OF="ascend-outbox-failed",get=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return[]}},put=(k,a)=>{try{localStorage.setItem(k,JSON.stringify(a))}catch{}};
 const show=()=>{const a=get(OB).filter(x=>x.who===who),f=get(OF).filter(x=>x.who===who),b=document.getElementById("outbox"),x=document.getElementById("outbox-failed");
 if(b){b.hidden=!a.length;b.querySelectorAll("[data-n]").forEach(s=>s.textContent=a.length);const l=b.querySelector("[data-list]");if(l)l.textContent=a.map(i=>i.label).join(", ")}
@@ -182,6 +186,8 @@ export function appShell(o: {
   local?: Local;
   /** Reload the page every so many seconds, while it waits on something outside (a certificate). */
   refreshSeconds?: number;
+  /** Extra tags for <head>, such as the portal's app manifest. */
+  head?: string;
   /** The page's language, and the switch between languages in the menu (F-03). */
   t?: T; languages?: LanguageSwitch;
   /** Phones: the person's three or four daily places in a bar at the foot of the screen. */
@@ -204,7 +210,7 @@ ${o.languages ? languageSwitch(o.languages, t.lang) : ""}
 ${o.signoutAction ? `<form method="post" action="${esc(o.signoutAction)}"><button>${icon("logout")} ${esc(t("Sign out"))}</button></form>` : ""}
 ${o.school ? poweredBy(o.school.poweredBy, t) : ""}</div>
 </aside>${dock}<main class="work" id="main">${outbox(t)}${o.find ? `<form class="find" method="get" action="${esc(o.find.action)}" role="search"><label class="sr" for="find">${esc(o.find.label)}</label>${icon("search")}<input id="find" name="${esc(o.find.name)}" type="search" placeholder="${esc(o.find.label)}" value="${esc(o.find.value ?? "")}" autocomplete="off"></form>` : ""}${o.local ? localNav(o.local, o.current, t) : ""}${flashHtml(o.flash)}${o.body}</main></div>`;
-  return document({ title: `${o.title} · ${o.org?.name ?? o.product}`, body, t, head: o.refreshSeconds ? `<meta http-equiv="refresh" content="${o.refreshSeconds}">` : undefined });
+  return document({ title: `${o.title} · ${o.org?.name ?? o.product}`, body, t, head: `${o.refreshSeconds ? `<meta http-equiv="refresh" content="${o.refreshSeconds}">` : ""}${o.head ?? ""}` || undefined });
 }
 
 /** Work saved on this phone while offline, and anything the school's server turned down when it was sent (UI_SCRIPT fills both). */
